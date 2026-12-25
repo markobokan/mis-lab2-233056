@@ -1,9 +1,10 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/meal.dart';
 import '../services/meal_service.dart';
 import '../widgets/meal_card.dart';
+import 'favorites_screen.dart';
 import 'recipe_details_screen.dart';
 
 class MealsScreen extends StatefulWidget {
@@ -43,8 +44,7 @@ class _MealsScreenState extends State<MealsScreen> {
       searchQuery = query.trim();
 
       if (searchQuery.isEmpty) {
-        mealsFuture =
-            mealService.getMealsByCategory(widget.category);
+        mealsFuture = mealService.getMealsByCategory(widget.category);
       } else {
         mealsFuture = mealService.searchMeals(
           searchQuery,
@@ -65,6 +65,15 @@ class _MealsScreenState extends State<MealsScreen> {
     );
   }
 
+  void openFavorites() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const FavoritesScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -74,6 +83,13 @@ class _MealsScreenState extends State<MealsScreen> {
         foregroundColor: Colors.white,
         title: Text(widget.category),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Favorite Recipes',
+            onPressed: openFavorites,
+            icon: const Icon(Icons.favorite),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -105,8 +121,7 @@ class _MealsScreenState extends State<MealsScreen> {
             child: FutureBuilder<List<Meal>>(
               future: mealsFuture,
               builder: (context, snapshot) {
-                if (snapshot.connectionState ==
-                    ConnectionState.waiting) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(
                     child: CircularProgressIndicator(
                       color: Color(0xFFE76F51),
@@ -167,17 +182,20 @@ class _MealsScreenState extends State<MealsScreen> {
                     const spacing = 14.0;
                     const padding = 16.0;
 
-                    final cardWidth =
-                        (width - padding * 2 -
-                            spacing * (crossAxisCount - 1)) /
-                            crossAxisCount;
+                    final cardWidth = (width -
+                        padding * 2 -
+                        spacing * (crossAxisCount - 1)) /
+                        crossAxisCount;
 
                     final imageHeight =
                     (cardWidth * 0.72).clamp(120.0, 220.0);
 
                     return GridView.builder(
                       padding: const EdgeInsets.fromLTRB(
-                        padding, 0, padding, 20,
+                        padding,
+                        0,
+                        padding,
+                        20,
                       ),
                       gridDelegate:
                       SliverGridDelegateWithFixedCrossAxisCount(
